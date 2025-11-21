@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Update</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        overflow: hidden;
+        font-family: 'Courier New', Courier, monospace;
+        color: #0F0;
+        user-select: none;
+    }
+
+    /* The button to start the prank */
+    #start-screen {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #f0f0f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+    #trigger-btn {
+        padding: 15px 40px;
+        font-size: 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+    #trigger-btn:hover {
+        transform: scale(1.05);
+        background: #0069d9;
+    }
+
+    /* The Hacking Interface */
+    #console-container {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        width: 90%;
+        z-index: 10;
+        text-shadow: 0 0 5px #0F0;
+        pointer-events: none; /* Click through to canvas */
+        display: none; /* Hidden until clicked */
+    }
+
+    .log-entry {
+        margin: 5px 0;
+        font-size: 16px;
+        opacity: 0.9;
+    }
+
+    .highlight {
+        color: #FFF;
+        font-weight: bold;
+        background-color: #aa0000;
+        padding: 2px 5px;
+    }
+
+    .final-msg {
+        font-size: 30px;
+        color: red;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 50px;
+        border: 2px solid red;
+        padding: 20px;
+        background: rgba(0,0,0,0.8);
+        animation: blink 0.5s infinite alternate;
+    }
+
+    @keyframes blink {
+        from { opacity: 1; }
+        to { opacity: 0.5; }
+    }
+
+    /* Matrix Canvas */
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<!-- 1. Innocent Start Screen -->
+<div id="start-screen">
+    <button id="trigger-btn" onclick="startHack()">CLICK TO VIEW DOCUMENT</button>
+</div>
+
+<!-- 2. The Matrix Background -->
+<canvas id="matrix"></canvas>
+
+<!-- 3. The Console Text Overlay -->
+<div id="console-container" id="console">
+    <div id="logs"></div>
+</div>
+
+<script>
+    // --- CONFIGURATION ---
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    const consoleDiv = document.getElementById('console-container');
+    const logsDiv = document.getElementById('logs');
+    
+    // Make canvas full screen
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // Matrix Rain Characters
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*🇨🇦';
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = [];
+
+    for(let x = 0; x < columns; x++) drops[x] = 1;
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'; // Fade effect
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#0F0'; // Green text
+        ctx.font = fontSize + 'px monospace';
+
+        for(let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+            if(drops[i] * fontSize > canvas.height && Math.random() > 0.975)
+                drops[i] = 0;
+            
+            drops[i]++;
+        }
+    }
+
+    // Fake Console Logs
+    const fakeLogs = [
+        "Initializing connection...",
+        "Bypassing firewall (Port 8080)...",
+        "Access granted.",
+        "Root access: ENABLED",
+        "Scanning file system...",
+        "Downloading: /User/Documents/Passwords.txt",
+        "Downloading: /User/Pictures/Private...",
+        "Locating origin IP address...",
+        "Trace complete.",
+        "Origin: OTTAWA, CANADA 🇨🇦",
+        "Establishing remote desktop connection...",
+        "UPLOADING VIRUS: MOOSE_TROJAN.EXE...",
+        "System compromise: 98%",
+        "System compromise: 100%",
+        "YOU HAVE BEEN HACKED FROM CANADA"
+    ];
+
+    function typeLog(index) {
+        if (index >= fakeLogs.length) return;
+
+        const p = document.createElement('div');
+        p.className = 'log-entry';
+        
+        // Highlight the final scary messages
+        if (index === fakeLogs.length - 1) {
+            p.innerHTML = `<div class="final-msg">⚠️ ${fakeLogs[index]} ⚠️<br><span style="font-size:15px; color:white;"></span></div>`;
+        } else if (fakeLogs[index].includes("CANADA")) {
+            p.innerHTML = `<span style="color: cyan;">> ${fakeLogs[index]}</span>`;
+        } else if (fakeLogs[index].includes("VIRUS")) {
+            p.innerHTML = `<span style="color: red;">> ${fakeLogs[index]}</span>`;
+        } else {
+            p.textContent = `> ${fakeLogs[index]}`;
+        }
+
+        logsDiv.appendChild(p);
+        
+        // Auto scroll to bottom
+        window.scrollTo(0, document.body.scrollHeight);
+
+        // Randomize typing speed for realism
+        const randomDelay = Math.floor(Math.random() * 600) + 200;
+        setTimeout(() => typeLog(index + 1), randomDelay);
+    }
+
+    function startHack() {
+        // 1. Go Fullscreen
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        }
+
+        // 2. Hide start screen
+        document.getElementById('start-screen').style.display = 'none';
+        
+        // 3. Show console
+        consoleDiv.style.display = 'block';
+
+        // 4. Start Matrix Loop
+        setInterval(drawMatrix, 33);
+
+        // 5. Start Typing Logs
+        typeLog(0);
+    }
+
+    // Handle window resize
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    });
+</script>
+
+</body>
+</html>
